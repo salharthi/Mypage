@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunset Trail · Sultan A. Alharthi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffcf5;color:#242044;font:600 15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{width:min(94%,1100px,155vh);margin:4vh auto}header,footer,.pad{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:600 clamp(26px,4vw,50px)/1 Georgia;letter-spacing:-.055em;margin:0}a,button{color:#6040ad;text-decoration:none;font:inherit}button{border:1px solid #6040ad55;background:#fffcf5;border-radius:9px;padding:10px 15px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}button:active,.jump{background:#6040ad;color:white}section{margin:18px 0;position:relative;overflow:hidden;border-radius:14px;background:#e5dffb}canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none}.hud{position:absolute;top:5%;left:3%;right:3%;display:flex;align-items:center;gap:14px;color:#242044;font: bold clamp(12px,1.8vw,19px) monospace;pointer-events:none}.hud span{background:#fffcf5eb;border-radius:20px;padding:6px 12px}.hud b{color:#9853bf}progress{margin-left:auto;width:24%;height:9px;accent-color:#6040ad}dialog{color:inherit;border:none;background:#fffcf5;border-radius:18px;text-align:center;padding:32px}dialog::backdrop{background:#20193688}footer{font-weight:400;color:#514e62;flex-wrap:wrap}.pad{display:none}#notice{position:absolute;top:21%;width:100%;text-align:center;color:#362855;font:bold 15px monospace;pointer-events:none}
+@media(pointer:coarse),(max-width:750px){main{width:96%;margin:12px auto}section{margin:10px 0}.pad{display:flex;justify-content:flex-start}.pad button{font-size:22px;padding:12px 24px}.pad .jump{margin-left:auto}footer{font-size:13px;margin-top:12px}.keys{display:none}header{font-size:13px}header button{padding:7px}#notice{font-size:11px}}
+@media(max-height:500px) and (orientation:landscape){main{width:min(100%,195vh);margin:auto}header,footer{display:none}section{margin:0}.pad{position:absolute;bottom:3%;left:3%;right:3%;opacity:.85}main{position:relative}}
+</style>
+<main><header><a href="/Mypage/">← Home</a><h1>Sunset Trail<span style="color:#6040ad">.</span></h1><button id="reset">↻ Restart</button></header>
+<section><canvas width="480" height="240" aria-label="Run right, jump across the islands and reach the lighthouse."></canvas>
+<div class="hud"><span><b>◆</b> <output id="score"></output></span><progress max="1" value="0" aria-label="Distance to lighthouse"></progress></div><div id="notice" role="status"></div></section>
+<div class="pad"><button data-k="ArrowLeft" aria-label="Left">◀</button><button data-k="ArrowRight" aria-label="Right">▶</button><button class="jump" data-k="Space">Jump</button></div>
+<footer><span>Collect the crystals and reach the lighthouse.</span><span class="keys">← → &nbsp; Move &nbsp; · &nbsp; Space &nbsp; Jump &nbsp; · &nbsp; R &nbsp; Restart</span></footer></main>
+<dialog><h1>Trail complete!</h1><p></p><button class="jump">Play again</button> &nbsp; <a href="/Mypage/">Home ↗</a></dialog>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),W=480,H=240,night=false,phone=false,ink='#242044';
+let ctx=canvas.getContext('2d');
+const scene=document.createElement('canvas');scene.width=W;scene.height=H;ctx=scene.getContext('2d');
+ let seed=81;const rand=()=>((seed=seed*16807%2147483647)/2147483647),floor=Math.floor;
+ function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(floor(x),floor(y),Math.ceil(w),Math.ceil(h))}
+ function disc(x,y,r,c){for(let j=-r;j<=r;j++){let a=floor(Math.sqrt(r*r-j*j));box(x-a,y+j,2*a+1,1,c)}}
+ const sky=ctx.createLinearGradient(0,0,0,H);(night?['#15152e','#30275e','#684a90','#d98b9e','#685dad']:['#fffcf5','#e5dffb','#ffcfbd','#ffb37d','#f5cca6']).forEach((v,i)=>sky.addColorStop(i/4,v));box(0,0,W,H,sky);
+ let sx=floor(W*(phone?.42:.705)),sy=floor(H*.46);
+ for(let i=0;i<W/3;i++){let x=rand()*W,y=rand()*H*.48;box(x,y,1,1,'#fffafa');if(i%9===0){box(x-1,y,3,1,'#fff');box(x,y-1,1,3,'#fff')}}
+ for(let i=0;i<32;i++){let x=rand()*W,y=H*(.13+rand()*.42);for(let j=0;j<9;j++)box(x+rand()*36,y-floor(rand()*4)*2,3+rand()*24,1+floor(rand()*3),night?'#9680db26':'#fff4e57a')}
+ disc(sx,sy,24,'#ffefb330');disc(sx,sy,20,'#fff4ba55');disc(sx,sy,16,night?'#f5efef':'#fff9cf');
+ const lake=floor(.78*H);
+ function ridge(base,amp,col,trees){let drift=0;for(let x=0;x<W;x++){drift=drift*.95+rand()*2-1;let y=floor(H*base-amp*(Math.abs(Math.sin((x-sx)*.028))*.75+Math.sin(x*.1+base*23)*.19)-drift);box(x,y,1,H-y,col);if(trees&&rand()<.3)pine(x,y+2,4+rand()*9,col)}}
+ function pine(x,y,h,c){h=floor(h);box(x,y-h,1,h,c);for(let j=2;j<h*.88;j++){let w=floor(j*.21*(.7+(j%5)*.115));box(x-w,y-h+j,2*w+1,1,c)}}
+ let colors=night?['#655693','#504583','#383467','#242249','#15142d']:['#d49cc5','#ad88c2','#7867a7','#4b4584','#242044'];
+ ridge(.64,32,colors[0]);ridge(.70,24,colors[1]);ridge(.78,21,colors[2],true);
+ box(0,lake,W,H-lake,night?'#605798':'#f4b49f');for(let i=0;i<W;i++){let y=lake+rand()*(H-lake);box(rand()*W,y,2+rand()*14,1,colors[1]+'88');box(sx+rand()*22-12,y,rand()*6,1,'#fff6ba66')}
+ const sprite=['    kkkkk   ','   kkkkkkk  ','  kkkkkkkk  ','  sskkkkkk  ','  skskkkk   ','  sssskk    ','   rrrrrr   ','  rrrrrrrkk ','   pkppkbbrk','   skppkbbbk','   skppkbbbk','   skppkbbbk','   skppkkkk ','   kkkkkkk  ','   kkk kkk  ','   kk   kk  ','  skk   skk ',' kkkk  kkkk '],pal={k:ink,s:'#ffbd85',p:'#6850a5',b:'#a075a9',r:'#ff6246'};
+ for(let i=0;i<5;i++){let x=sx-32+rand()*27,y=sy-20+rand()*15;box(x,y,2,1,colors[3]);box(x+2,y+1,1,1,colors[3]);box(x+3,y,2,1,colors[3])}
+const land=[[0,209,224],[259,196,140],[447,177,108],[604,207,235],[893,187,89],[1022,159,92],[1164,194,223],[1446,208,80],[1567,182,95],[1704,154,95],[1850,189,232],[2133,168,74],[2260,202,112],[2426,177,88],[2564,155,90],[2704,196,290]];
+const platforms=[...land,[116,166,56,1],[330,143,56,1],[664,156,60,1],[750,120,58,1],[1240,145,64,1],[1910,143,64,1],[2000,111,54,1],[2310,149,56,1],[2780,148,65,1]];
+const gems=platforms.map(([x,y,w],i)=>({x:x+floor(w*(i===0?.82:.5)),y:y-18}));
+const foes=[3,6,10,12,15].map(i=>({i}));
+const layer=(w)=>{let c=document.createElement('canvas');c.width=w;c.height=H;ctx=c.getContext('2d');return c};
+let woods=layer(1600);
+for(let i=0;i<310;i++){let x=rand()*1600;pine(x,248,18+rand()*45+18*Math.cos(x/53),'#514780')}
+let ground=layer(3000);
+for(let [x,y,w,f] of platforms){
+ if(!f&&w>125)for(let i=0;i<6;i++)pine(x+6+floor(rand()*45),y,28+rand()*65,i<3?'#4c417a':ink);
+ box(x,y,w,f?8:100,ink);
+ for(let j=0;j<w;j++){
+  box(x+j,y,1,2+rand()*4,'#574985');box(x+j,y,1,2,'#ffaf91');
+  if(rand()<.18)box(x+j,y-1-rand()*4,1,4,'#8066a5');
+  if(rand()<.09)box(x+j,y+5,2,f?rand()*5:rand()*32,'#393260');
+  if(rand()<.038)box(x+j,y-4,2,2,'#ffdc90')
+ }
+}
+box(84,186,3,23,'#50315c');box(73,180,25,13,'#663b60');box(78,186,14,2,'#fff3c2');for(let i=0;i<5;i++)box(88+i,182+i,1,10-2*i,'#fff3c2');
+for(let i=0;i<64;i++)box(2897-floor(i/14),132+i,18+2*floor(i/14),1,i%28<12?'#fff2ce':'#ec755d');
+box(2891,130,30,4,ink);box(2896,115,20,15,ink);box(2899,117,14,12,'#fff593');box(2905,117,2,12,ink);box(2902,183,8,13,ink);
+for(let j=0;j<11;j++)box(2906-j,104+j,2*j+1,1,ink);
+ctx=canvas.getContext('2d');
+let x,y,v,dy,face,grace,buffer,cam,cp,won,count,t=0,msg=0,particles=[],keys=new Set(),walk=0;
+function spawn(){x=cp?land[cp][0]+30:56;y=land[cp][1];v=dy=buffer=0;face=1;grace=.1;cam=Math.max(0,x-128)}
+function start(){cp=count=0;won=false;keys.clear();particles=[];msg=0;$('#notice').textContent='';$('dialog').close();gems.forEach(g=>g.got=false);foes.forEach(e=>e.dead=false);spawn();scoreboard()}
+function scoreboard(){$('#score').textContent=count+' / '+gems.length}
+function key(k,on){if(on){if(k==='Space'&&!keys.has(k))buffer=.14;keys.add(k)}else{keys.delete(k);if(k==='Space'&&dy< -185)dy=-185}}
+const map=k=>({KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'Space',ArrowUp:'Space'}[k]||k);
+for(let type of ['keydown','keyup'])addEventListener(type,e=>{let k=map(e.code);if(won)return;if(k==='KeyR'&&type==='keydown')start();if(['Space','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();if(!e.repeat)key(k,type==='keydown')}});
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key(b.dataset.k,true)};b.onlostpointercapture=()=>key(b.dataset.k,false)});
+onblur=()=>{keys.clear();buffer=0};$('#reset').onclick=$('dialog button').onclick=start;$('dialog').oncancel=e=>e.preventDefault();
+function burst(a,b,c){for(let i=0;i<12;i++)particles.push({x:a,y:b,u:rand()*110-55,v:-rand()*110,c,l:.48})}
+function step(dt){
+ if(won)return;
+ t+=dt;if(msg>0&&(msg-=dt)<=0)$('#notice').textContent='';
+ let dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+ v+=Math.max(-1200*dt,Math.min(1200*dt,dir*159-v));if(dir)face=dir;
+ if(buffer>0&&grace>0){dy=-361;grace=buffer=0}
+ grace-=dt;buffer-=dt;x=Math.max(6,Math.min(2940,x+v*dt));let prev=y;dy+=960*dt;y+=dy*dt;
+ for(let [a,b,w] of platforms)if(x>a-4&&x<a+w+4&&prev<=b&&y>=b&&dy>=0){y=b;dy=0;grace=.095}
+ if(y>261){spawn();return}
+ if(dy===0)walk+=Math.abs(v)*dt;
+ for(let i of [3,6,10])if(cp<i&&x>=land[i][0]+30&&x<land[i][0]+land[i][2]&&dy===0){cp=i;msg=1.2;$('#notice').textContent='Checkpoint saved';burst(x,y-16,'#ffda80')}
+ for(let g of gems)if(!g.got&&Math.abs(g.x-x)<12&&Math.abs(g.y-y+9)<17){g.got=true;count++;scoreboard();burst(g.x,g.y,'#fff5a3')}
+ for(let e of foes){let [a,b,w]=land[e.i];e.x=a+w*.66+Math.sin(t*1.9)*w*.19;e.y=b;if(e.dead||Math.abs(e.x-x)>11||y<=b-11||y>b+14)continue;
+ if(dy>0&&prev<=b-8){e.dead=true;dy=-267;burst(e.x,b-8,'#fd896b')}else{spawn();return}}
+ for(let p of particles){p.x+=p.u*dt;p.y+=p.v*dt;p.v+=240*dt;p.l-=dt}particles=particles.filter(p=>p.l>0);
+ cam+=((Math.max(0,Math.min(2514,x-130)))-cam)*Math.min(1,dt*10);
+ if(x>=2905){won=true;$('dialog p').textContent=count+' of '+gems.length+' crystals collected.';$('dialog').showModal()}
+}
+function draw(){
+ ctx.drawImage(scene,0,0);ctx.drawImage(woods,-floor(cam*.38),0);ctx.save();ctx.translate(-floor(cam),0);ctx.drawImage(ground,0,0);
+ for(let i of [3,6,10]){let [a,b]=land[i];box(a+30,b-36,2,36,ink);for(let j=0;j<13;j++)box(a+32+j,b-35+j*.4,1,12-j*.8,cp>=i?'#ff6646':'#fff9cb')}
+ for(let g of gems)if(!g.got){let a=g.x,b=g.y+2*Math.sin(4*t+a);for(let j=-6;j<=6;j++){let w=floor((6-Math.abs(j))*.78);box(a-w,b+j,w*2+1,1,'#893e86');if(w)box(a-w+1,b+j,w*2-1,1,j<0?'#fff28c':'#ffad42')}box(a-1,b-3,1,4,'white')}
+ for(let e of foes)if(!e.dead){let a=e.x,b=e.y;box(a-7,b-8,15,7,ink);box(a-5,b-11,11,6,'#d85360');box(a-7,b-8,15,4,'#fa735f');for(let j of [-4,3]){box(a+j,b-8,2,3,ink);box(a+j+Math.sin(t*12),b-2,3,2,ink)}}
+ for(let p of particles)box(p.x,p.y,2,2,p.c);
+ ctx.translate(Math.round(x),Math.round(y));ctx.scale(-face,1);
+ for(let i=0;i<18;i++)box(3+i,-11+Math.sin(i*.38-t*8)*1.7+dy*.01*i/18,1,2,pal.r);
+ sprite.forEach((line,j)=>[...line].forEach((c,i)=>{if(!pal[c])return;let stride=j<14?0:(i<6?1:-1)*(dy?2:Math.round(2*Math.sin(walk*.23)));box(i-5+stride,j-18-(j>14&&stride>0?2:0),1,1,pal[c])}));ctx.restore();
+ $('progress').value=Math.max(0,(x-56)/2849)
+}
+start();let last=0,acc=0;function frame(now){acc+=Math.min(.05,(now-last)/1000);last=now;while(acc>=1/120){step(1/120);acc-=1/120}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>
